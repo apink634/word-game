@@ -327,7 +327,7 @@ Claude wrote most of the code and tests from my SPEC and wrote the clues. I chos
 | Step | What happened | Evidence | Status |
 |---|---|---|---|
 | Review (Dec 6) | Shree set it up from the README, made an account, logged in and out, and played. **Worked:** after logging back in, she saw her saved history. **Problems:** once a chain started there was no clear way to end it, which confused her; and the same difficulty every time got boring. | [Issue #4](https://github.com/apink634/word-game/issues/4) | observed |
-| Fix | **End chain button:** stops the chain any time, saves the score to history and opens the result page (pressing it twice saves one result). **Rising difficulty:** level 1 (words 1–3) gives 3 guesses per word, level 2 (4–6) gives 2, level 3 (7 on) gives 1 with no hint. The page shows your level. Chains saved before this still load. | *(PR link)* | done; 58 tests pass |
+| Fix | **End chain button:** stops the chain any time, saves the score to history and opens the result page (pressing it twice saves one result). **Rising difficulty:** level 1 (words 1–3) gives 3 guesses per word, level 2 (4–6) gives 2, level 3 (7 on) gives 1 with no hint. The page shows your level. Chains saved before this still load. | [PR #5](https://github.com/apink634/word-game/pull/5)* | done; 58 tests pass |
 | Retry | Shree repeats the task: play, end a chain with the button, find it in history, and see the level go up. | [Issue #4](https://github.com/apink634/word-game/issues/4) | waiting |
 
 ### Setup steps (anyone can follow)
