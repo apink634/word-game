@@ -6,6 +6,7 @@ from pathlib import Path
 
 from flask import Flask, render_template
 from flask_wtf.csrf import CSRFProtect
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from wordgame import db
 from wordgame.auth import bp as auth_bp
@@ -33,6 +34,10 @@ def create_app(test_config: dict | None = None) -> Flask:
     if test_config:
         app.config.update(test_config)
 
+    if os.environ.get("WORDGAME_BEHIND_PROXY") == "1":
+        # Behind Traefik: trust its one hop so Flask sees the real https address.
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
     csrf.init_app(app)
     login_manager.init_app(app)
     app.teardown_appcontext(db.close_db)
@@ -41,6 +46,10 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(play_bp)
+
+    @app.get("/health")
+    def health():
+        return {"status": "ok"}
 
     @app.get("/")
     def home():

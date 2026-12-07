@@ -1,0 +1,27 @@
+# Runs Word Chain behind the server's EXISTING Traefik (no new proxy, no host ports).
+# Settings come from .env (APP_HOST, TRAEFIK_NETWORK) and deploy/wordgame.env (the secret key).
+services:
+  wordgame:
+    build: .
+    image: word-game:local
+    restart: unless-stopped
+    env_file: deploy/wordgame.env
+    volumes:
+      - wordgame-data:/data
+    networks:
+      - hosting
+    labels:
+      traefik.enable: 'true'
+      traefik.docker.network: ${TRAEFIK_NETWORK:-hosting-web}
+      traefik.http.routers.wordgame.rule: Host(`${APP_HOST:?Set APP_HOST in .env}`)
+      traefik.http.routers.wordgame.entrypoints: websecure
+      traefik.http.routers.wordgame.service: wordgame
+      traefik.http.services.wordgame.loadbalancer.server.port: '8000'
+
+volumes:
+  wordgame-data:
+
+networks:
+  hosting:
+    external: true
+    name: ${TRAEFIK_NETWORK:-hosting-web}

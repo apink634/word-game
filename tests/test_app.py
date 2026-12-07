@@ -294,3 +294,19 @@ def test_page_shows_the_level_and_guesses(client):
     post(client, "/play/new", page="/play")
     page = client.get("/play").get_data(as_text=True)
     assert "Level 1</span> (3 guesses per word)" in page
+
+
+def test_health_and_proxy_https(monkeypatch, tmp_path):
+    from wordgame import create_app
+
+    monkeypatch.setenv("WORDGAME_BEHIND_PROXY", "1")
+    app = create_app({"TESTING": True, "DATABASE": str(tmp_path / "p.sqlite3")})
+    client = app.test_client()
+    assert client.get("/health").get_json() == {"status": "ok"}
+    page = client.get("/", headers={"X-Forwarded-Proto": "https"})
+    assert page.status_code == 200
+    with app.test_request_context("/", headers={"X-Forwarded-Proto": "https"}):
+        from flask import request
+
+        assert app.wsgi_app.__class__.__name__ == "ProxyFix"
+        assert request.environ["HTTP_X_FORWARDED_PROTO"] == "https"
