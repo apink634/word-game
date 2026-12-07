@@ -164,3 +164,53 @@ def test_next_word_uses_any_strategy_and_skips_used_words():
 def test_settings_choose_the_strategy():
     assert isinstance(choose_picker("daily"), DailyPicker)
     assert isinstance(choose_picker("random"), RandomPicker)
+
+
+def test_player_can_end_the_chain_and_keep_the_score():
+    # Added after Shree's review (issue #4): there was no clear way to stop.
+    state = ChainState.start("apple")
+    state.guess("apple")
+    state.add_link("eagle")
+    state.end()
+    assert state.ended and state.quit and state.length == 1
+    with pytest.raises(InvalidGuess):
+        state.end()
+
+
+def test_chains_saved_before_the_end_button_still_load():
+    old = {"links": [{"word": "apple", "guesses": ["apple"], "hinted": False}], "ended": True}
+    assert ChainState.from_dict(old).quit is False
+
+
+# --- rising difficulty (issue #4) -----------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("link", "level", "guesses"),
+    [(1, 1, 3), (3, 1, 3), (4, 2, 2), (6, 2, 2), (7, 3, 1), (12, 3, 1)],
+)
+def test_difficulty_rises_as_the_chain_grows(link, level, guesses):
+    assert game.level_for(link) == level
+    assert game.guesses_for(link) == guesses
+
+
+def test_new_links_get_fewer_guesses_and_level_three_has_no_hint():
+    chain = ["apple", "eagle", "earth", "heart", "toast", "tiger", "radio"]
+    state = ChainState.start(chain[0])
+    for i, word in enumerate(chain):
+        assert state.current.word == word
+        state.guess(word)
+        if i + 1 < len(chain):
+            state.add_link(chain[i + 1])
+    # link 7 (RADIO) was level 3: one guess; its successor would be level 3 too
+    assert [link.allowed for link in state.links] == [3, 3, 3, 2, 2, 2, 1]
+    state.add_link("ocean")
+    assert state.level == 3 and state.current.tries_left == 1
+    assert not state.can_hint()  # a hint would use the only guess
+    state.guess("olive")
+    assert state.ended and state.length == 7
+
+
+def test_chains_saved_before_levels_still_load_with_three_guesses():
+    old = {"links": [{"word": "apple", "guesses": [], "hinted": False}], "ended": False}
+    assert ChainState.from_dict(old).current.allowed == 3

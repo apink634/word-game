@@ -257,3 +257,40 @@ def test_security_headers_are_sent(client):
     assert "script-src 'none'" in response.headers["Content-Security-Policy"]
     assert response.headers["X-Content-Type-Options"] == "nosniff"
     assert token(client)  # pages carry a CSRF token
+
+
+# --- End chain (issue #4) ------------------------------------------------------
+
+
+def test_end_chain_button_saves_the_score_to_history(client):
+    signup(client)
+    post(client, "/play/new", page="/play")
+    play(client, "apple", 0)
+    assert "End chain and save score (1)" in client.get("/play").get_data(as_text=True)
+    response = post(client, "/play/end", {"expected_moves": 1}, page="/play")
+    assert response.status_code == 302 and "/rounds/" in response.headers["Location"]
+    detail = client.get(response.headers["Location"]).get_data(as_text=True)
+    assert "Chain of 1" in detail and "you ended the chain here" in detail
+    page = client.get("/dashboard").get_data(as_text=True)
+    assert "Best chain</dt><dd>1" in page and "APPLE" in page
+
+
+def test_pressing_end_chain_twice_saves_one_result(client, app):
+    signup(client)
+    post(client, "/play/new", page="/play")
+    play(client, "apple", 0)
+    post(client, "/play/end", {"expected_moves": 1}, page="/play")
+    post(client, "/play/end", {"expected_moves": 1}, page="/play")
+    rows = (
+        sqlite3.connect(app.config["DATABASE"])
+        .execute("SELECT status, chain_length FROM rounds")
+        .fetchall()
+    )
+    assert rows == [("ended", 1)]
+
+
+def test_page_shows_the_level_and_guesses(client):
+    signup(client)
+    post(client, "/play/new", page="/play")
+    page = client.get("/play").get_data(as_text=True)
+    assert "Level 1</span> (3 guesses per word)" in page

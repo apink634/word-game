@@ -40,3 +40,5 @@ th, td { text-align:left; padding:6px; border-bottom:1px solid #ddd; }
 .pattern { font:800 1.6rem/1 ui-monospace, monospace; letter-spacing:.2em; }
 .score { font-size:1.2rem; }
 .results li { margin-bottom:8px; }
+.end { margin-top:16px; }
+.level { background:#fcd873; padding:2px 8px; border-radius:4px; font-weight:700; }
