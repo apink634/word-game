@@ -1,6 +1,6 @@
 # Word Chain (Word Game) — Project Record & Programming Research Site
 
-**IS218-003 · Creative Project · Current stage: Review 3 (Integrated build, runs locally)**
+**IS218-003 · Creative Project · Current stage: Review 4 (Improve and hand off)**
 
 - Repository: https://github.com/apink634/word-game
 - This site: https://apink634.github.io/word-game/
@@ -316,4 +316,61 @@ Claude wrote most of the code and tests from my SPEC and wrote the clues. I chos
 - **Checked:** 45 automated tests (wrong passwords, second user, stale sessions, duplicate results, persistence, chain rules); my play tests of both versions (Word Chain: a chain of 4, keyboard only); AI clues: 15/20 helpful.
 - **Next:** Dhruvi retries for issue #1; rewrite the 5 too-easy clues and judge the new ones.
 
-## 4 · Improve and hand off — *not due yet*
+## 4 · Improve and hand off (Review 4)
+
+**App:** Word Chain runs locally (setup below) · **Repository:** https://github.com/apink634/word-game · **CI:** [Actions runs](https://github.com/apink634/word-game/actions) · **My career research (separate site):** https://apink634.github.io/career-research/
+
+### Classmate review → fix → retry
+
+**Task I gave (no coaching):** follow the README to set it up, sign up, play one chain until it ends, log out, log back in and find that chain in "My history," then change your display name.
+
+| Step | What happened | Evidence | Status |
+|---|---|---|---|
+| Review | *(reviewer, what they did, what went wrong or was confusing)* | *(issue link)* | waiting |
+| Fix | *(the one meaningful problem I fixed)* | *(PR or commit)* | waiting |
+| Retry | *(did the same task work the second time?)* | *(issue comment)* | waiting |
+
+### Setup steps (anyone can follow)
+
+Needs Python 3.12 or newer.
+
+```
+git clone https://github.com/apink634/word-game.git
+cd word-game
+python -m pip install -r requirements.txt
+python -m flask --app wordgame run
+```
+
+Open http://127.0.0.1:5000, create an account and play. On Windows, use `python -m flask` and `python -m pytest` as shown, so the commands work even if those tools aren't on your PATH.
+
+### Tests I actually ran
+
+| What | Result | When |
+|---|---|---|
+| `python -m pytest -q` on my laptop (Windows, Python 3.14) | 45 passed | 2026-11-26 |
+| CI on GitHub (ruff lint, ruff format, pytest) | passed on PR #3 and on `main` ([Actions](https://github.com/apink634/word-game/actions)) | 2026-11-26 |
+| My own play test, keyboard only | Played a chain of 4; sign-up, play, history and logout all worked | 2026-11-26 |
+
+The automated tests cover the four security checks from Review 3: wrong passwords, a second user can't see your chains, stale sessions are logged out, and a double-submitted move or result counts once. They also cover saving across a restart and the chain rules. See the Review 3 checks table above.
+
+### Design pattern
+
+**Strategy** chooses each word (`RandomPicker` or `DailyPicker` in `wordgame/pickers.py`). Word Chain picks a word at every link, and I added a daily mode, so with Strategy the game code just calls `picker.pick(...)` and doesn't change when the mode changes. A plain function would have needed an `if` everywhere a word is picked. I kept both versions and tested both (see "Pattern experiment result" above).
+
+### What AI helped with, and how I checked it
+
+An AI assistant (Claude) wrote most of the code, the tests and the clues from my SPEC. I checked it by:
+- running the tests myself (45 passed);
+- playing the game myself, which found two real problems (a too-small word list, and that it felt like Wordle) and led me to switch to Word Chain;
+- judging 20 of the AI clues myself (15 helpful, 5 too easy).
+
+### Checked vs. still planned
+
+- **Checked:** the tests and CI above; my keyboard-only play test; 20 AI clues judged.
+- **Still planned:** judging the other 88 clues and rewriting the 5 too-easy ones; testing on a phone-width screen; hosting it online so classmates don't need to install it.
+
+### Changed / Checked / Next
+
+- **Changed:** *(the fix from the review)*
+- **Checked:** *(the retry result)*; 45 tests and CI passing.
+- **Next:** Rewrite the 5 too-easy clues; host it online for the demo if time allows.
