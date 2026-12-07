@@ -5,10 +5,11 @@
 <details class="howto" {% if not round %}open{% endif %}>
   <summary>How to play</summary>
   <ul>
-    <li>Read the <strong>clue</strong> and guess the <strong>5-letter word</strong>. You know its first letter, and you get <strong>{{ tries }} guesses</strong> per word.</li>
+    <li>Read the <strong>clue</strong> and guess the <strong>5-letter word</strong>. You know its first letter.</li>
+    <li><strong>It gets harder as your chain grows:</strong> level 1 (words 1–3) gives you 3 guesses per word, level 2 (words 4–6) gives you 2, and level 3 (word 7 on) gives you just 1.</li>
     <li>Solve it and the chain grows: the <strong>next word starts with the last letter</strong> of this one (for example STAMP → PRISM → MAGIC).</li>
     <li>Need help? The <strong>hint shows the last letter</strong>, so you can see where the chain goes next, but it <strong>costs a guess</strong>.</li>
-    <li>Miss a word {{ tries }} times and the chain ends. Your score is how long your chain got.</li>
+    <li>Run out of guesses on a word and the chain ends. You can also stop any time with <strong>End chain</strong>. Your score is how long your chain got, and it's saved to My history.</li>
   </ul>
 </details>
 {% if not round %}
@@ -17,7 +18,7 @@
     <button type="submit">Start a new chain</button>
   </form>
 {% else %}
-  <p class="score">Chain: <strong>{{ state.length }}</strong></p>
+  <p class="score">Chain: <strong>{{ state.length }}</strong> · <span class="level">Level {{ level }}</span> ({{ allowed }} guess{{ '' if allowed == 1 else 'es' }} per word)</p>
   {% include "_board.html" %}
   <section class="clue" aria-labelledby="clue-title">
     <h2 id="clue-title">Next word</h2>
@@ -42,5 +43,10 @@
     <button type="submit" class="secondary">Show the last letter (costs 1 guess)</button>
   </form>
   {% endif %}
+  <form method="post" action="{{ url_for('play.end_chain') }}" class="end">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="expected_moves" value="{{ state.moves }}">
+    <button type="submit" class="secondary">End chain and save score ({{ state.length }})</button>
+  </form>
 {% endif %}
 {% endblock %}

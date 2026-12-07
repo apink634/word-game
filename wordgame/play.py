@@ -61,6 +61,8 @@ def play():
         tries_left=link.tries_left,
         can_hint=state.can_hint(),
         tries=game.GUESSES_PER_LINK,
+        level=state.level,
+        allowed=link.allowed,
     )
 
 
@@ -122,6 +124,18 @@ def guess():
 @login_required
 def hint():
     return _move(lambda state: f"It ends with {state.use_hint().upper()} (that cost a guess).")
+
+
+@bp.post("/play/end")
+@login_required
+def end_chain():
+    """Stop the chain on purpose; it's saved to history like any other."""
+
+    def apply(state: game.ChainState) -> str:
+        state.end()
+        return f"Chain ended. Your score: {state.length}."
+
+    return _move(apply)
 
 
 @bp.get("/dashboard")

@@ -326,9 +326,9 @@ Claude wrote most of the code and tests from my SPEC and wrote the clues. I chos
 
 | Step | What happened | Evidence | Status |
 |---|---|---|---|
-| Review | *(reviewer, what they did, what went wrong or was confusing)* | *(issue link)* | waiting |
-| Fix | *(the one meaningful problem I fixed)* | *(PR or commit)* | waiting |
-| Retry | *(did the same task work the second time?)* | *(issue comment)* | waiting |
+| Review (Dec 6) | Shree set it up from the README, made an account, logged in and out, and played. **Worked:** after logging back in, she saw her saved history. **Problems:** once a chain started there was no clear way to end it, which confused her; and the same difficulty every time got boring. | [Issue #4](https://github.com/apink634/word-game/issues/4) | observed |
+| Fix | **End chain button:** stops the chain any time, saves the score to history and opens the result page (pressing it twice saves one result). **Rising difficulty:** level 1 (words 1–3) gives 3 guesses per word, level 2 (4–6) gives 2, level 3 (7 on) gives 1 with no hint. The page shows your level. Chains saved before this still load. | *(PR link)* | done; 58 tests pass |
+| Retry | Shree repeats the task: play, end a chain with the button, find it in history, and see the level go up. | [Issue #4](https://github.com/apink634/word-game/issues/4) | waiting |
 
 ### Setup steps (anyone can follow)
 
@@ -350,6 +350,8 @@ Open http://127.0.0.1:5000, create an account and play. On Windows, use `python 
 | `python -m pytest -q` on my laptop (Windows, Python 3.14) | 45 passed | 2026-11-26 |
 | CI on GitHub (ruff lint, ruff format, pytest) | passed on PR #3 and on `main` ([Actions](https://github.com/apink634/word-game/actions)) | 2026-11-26 |
 | My own play test, keyboard only | Played a chain of 4; sign-up, play, history and logout all worked | 2026-11-26 |
+| Shree's setup and play test (following the README, no coaching) | Setup worked; she signed up, played, logged out and back in and found her saved history | 2026-12-06 |
+| Tests after the issue #4 fix (`python -m pytest -q`) | 58 passed, including End chain, rising difficulty and loading older saved chains | 2026-12-06 |
 
 The automated tests cover the four security checks from Review 3: wrong passwords, a second user can't see your chains, stale sessions are logged out, and a double-submitted move or result counts once. They also cover saving across a restart and the chain rules. See the Review 3 checks table above.
 
@@ -371,6 +373,6 @@ An AI assistant (Claude) wrote most of the code, the tests and the clues from my
 
 ### Changed / Checked / Next
 
-- **Changed:** *(the fix from the review)*
-- **Checked:** *(the retry result)*; 45 tests and CI passing.
-- **Next:** Rewrite the 5 too-easy clues; host it online for the demo if time allows.
+- **Changed:** After Shree's review (issue #4), added an End chain button and difficulty that rises with your chain.
+- **Checked:** Shree's setup and play test (her saved history was there after logging back in); 58 tests pass after the fix; Shree's retry is waiting.
+- **Next:** Shree's retry; rewrite the 5 too-easy clues; host it online for the demo if time allows.

@@ -2,11 +2,13 @@
 {% block title %}Chain result · Word Chain{% endblock %}
 {% block content %}
 <h1>Chain of {{ state.length }}</h1>
+<p>Reached level {{ state.level }}.</p>
 <ol class="results">
   {% for link in state.links %}
   <li>
     <strong>{{ link.word|upper }}</strong>
     {% if link.solved %}✓ in {{ link.guesses|length }} guess{{ '' if link.guesses|length == 1 else 'es' }}{% if link.hinted %} + hint{% endif %}
+    {% elif state.quit and loop.last %}— you ended the chain here{% if link.guesses %} (you tried {{ link.guesses|map('upper')|join(', ') }}){% endif %}
     {% else %}✗ missed{% if link.guesses %} (you tried {{ link.guesses|map('upper')|join(', ') }}){% endif %}{% endif %}
     <br><span class="small">Clue: {{ clue_for(link.word) }}</span>
   </li>
