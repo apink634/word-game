@@ -14,7 +14,7 @@ RUN pip install -r requirements.txt gunicorn==23.0.0
 COPY wordgame ./wordgame
 
 RUN useradd --uid 10001 --no-create-home app \
-    && mkdir /data && chown app /data && chmod 700 /data
+    && mkdir /data /srv/app/instance && chown app /data /srv/app/instance && chmod 700 /data
 USER app
 VOLUME /data
 EXPOSE 8000
